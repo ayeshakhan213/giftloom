@@ -1,0 +1,15 @@
+@import "tailwindcss";
+
+@theme {
+  --color-plum: #5B2C6F;
+  --color-plum-hover: #4A235A;
+  --color-blush: #FDF2F8;
+  --color-ink: #1F2937;
+}
+
+body {
+  background-color: #FAFAFA;
+  color: var(--color-ink);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  margin: 0;
+}
