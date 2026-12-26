@@ -1,5 +1,8 @@
+
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { Analytics } from '@vercel/analytics/react';
 import Navbar from './components/Navbar';
+import Waitlist from './components/Waitlist';
 
 function PageShell({ badge, title, description }) {
   return (
@@ -18,11 +21,13 @@ function PageShell({ badge, title, description }) {
 export default function App() {
   return (
     <BrowserRouter>
+      <Analytics />
       <div className="min-h-screen flex flex-col bg-[#FAFAFA]">
         <Navbar />
         <main className="flex-1">
           <Routes>
             <Route path="/" element={<Navigate to="/ai-assistant" replace />} />
+            <Route path="/waitlist" element={<Waitlist />} />
             <Route path="/auth" element={<PageShell badge="Module 1" title="Buyer Sign-Up & Login" description="Customer authentication shell." />} />
             <Route path="/recipients" element={<PageShell badge="Module 1" title="Saved Recipient Profiles" description="Store friend and family interests and occasion dates." />} />
             <Route path="/ai-assistant" element={<PageShell badge="Module 2" title="AI Gift Recommendation Assistant" description="4-step budget-locked gift basket builder." />} />
