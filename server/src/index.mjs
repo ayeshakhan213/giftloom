@@ -9,7 +9,8 @@ try {
   await db.raw('SELECT 1');
   if (!await db.schema.hasTable('auth_sessions')) throw new Error('Run database migrations before starting the server.');
   const app = await createApp(db, config);
-  server = app.listen(config.port, '0.0.0.0', () => console.log(`Giftloom API listening on port ${config.port}`));
+  // Dual-stack binding also serves Railway's IPv6 readiness checks and private network.
+  server = app.listen(config.port, '::', () => console.log(`Giftloom API listening on port ${config.port}`));
 } catch {
   console.error('Giftloom startup failed. Check database connection, environment variables and migrations.');
   await db.destroy(); process.exitCode = 1;
