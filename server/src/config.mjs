@@ -28,7 +28,7 @@ export function readConfig(env = process.env) {
   if (!Number.isInteger(proxyHops) || proxyHops < 0 || proxyHops > 5) throw new Error('Invalid proxy hop count.');
   if (!Number.isFinite(sessionHours) || sessionHours < 1 || sessionHours > 24) throw new Error('Invalid session duration.');
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Invalid PORT.');
-  const ssl = env.DB_SSL === 'true' ? { rejectUnauthorized: true } : undefined;
+  const ssl = env.DB_SSL === 'true' ? { rejectUnauthorized: true, verifyIdentity: true } : undefined;
   if (ssl && env.DB_SSL_CA_BASE64) ssl.ca = Buffer.from(env.DB_SSL_CA_BASE64, 'base64').toString();
   if (ssl && env.DB_SSL_CA_FILE) ssl.ca = readFileSync(env.DB_SSL_CA_FILE, 'utf8');
   return {

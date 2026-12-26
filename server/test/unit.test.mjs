@@ -13,6 +13,7 @@ test('configuration rejects placeholder secrets and insecure production origins'
   assert.throws(() => readConfig({ ...base, DATABASE_URL: 'postgres://test:pass@localhost/test' }));
   const config = readConfig({ ...base, NODE_ENV: 'production', APP_ORIGIN: 'https://giftloom.example', DB_SSL: 'true' });
   assert.equal(config.cookieName, '__Host-giftloom.sid'); assert.equal(config.database.ssl.rejectUnauthorized, true);
+  assert.equal(config.database.ssl.verifyIdentity, true);
 });
 test('CSRF rejects missing, Unicode and mismatched tokens without throwing', () => {
   for (const value of ['', 'é'.repeat(64), '0'.repeat(64)]) {

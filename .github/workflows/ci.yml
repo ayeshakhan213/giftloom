@@ -67,7 +67,11 @@ jobs:
       - run: npm ci
       - name: Unit tests
         run: npm test
+      - name: Trust the disposable MySQL service CA
+        run: docker cp "${{ job.services.mysql.id }}:/var/lib/mysql/ca.pem" "$RUNNER_TEMP/giftloom-mysql-ca.pem"
       - name: MySQL migrations and authentication integration
         env:
           TEST_DATABASE_URL: mysql://giftloom:ci-only-not-for-deployment@127.0.0.1:3306/giftloom_test_ci
+          DB_SSL: 'true'
+          DB_SSL_CA_FILE: ${{ runner.temp }}/giftloom-mysql-ca.pem
         run: npm run test:integration
