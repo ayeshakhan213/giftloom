@@ -15,6 +15,17 @@ test('configuration rejects placeholder secrets and insecure production origins'
   assert.equal(config.cookieName, '__Host-giftloom.sid'); assert.equal(config.database.ssl.rejectUnauthorized, true);
   assert.equal(config.database.ssl.verifyIdentity, true);
 });
+test('Railway private auth transport is limited to its internal runtime and hostname', () => {
+  const privateEnv = { ...base, DB_PRIVATE_RAILWAY_NETWORK: 'true',
+    RAILWAY_PROJECT_ID: 'test-project', RAILWAY_ENVIRONMENT_ID: 'test-environment',
+    DATABASE_URL: 'mysql://test:password@mysql.railway.internal/giftloom_test_unit' };
+  assert.equal(readConfig(privateEnv).database.allowPublicKeyRetrieval, true);
+  assert.equal(readConfig(base).database.allowPublicKeyRetrieval, undefined);
+  assert.throws(() => readConfig({ ...privateEnv, RAILWAY_PROJECT_ID: '' }));
+  assert.throws(() => readConfig({ ...privateEnv, DATABASE_URL: base.DATABASE_URL }));
+  assert.throws(() => readConfig({ ...privateEnv, DATABASE_URL: 'mysql://test:password@mysql.railway.internal.attacker.example/test' }));
+  assert.throws(() => readConfig({ ...privateEnv, DB_SSL: 'true' }));
+});
 test('CSRF rejects missing, Unicode and mismatched tokens without throwing', () => {
   for (const value of ['', 'é'.repeat(64), '0'.repeat(64)]) {
     let error; verifyCsrf({ method: 'POST', get: () => value, session: { csrfToken: '1'.repeat(64) } }, {}, e => { error = e; });

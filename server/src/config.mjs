@@ -31,6 +31,13 @@ export function readConfig(env = process.env) {
   const ssl = env.DB_SSL === 'true' ? { rejectUnauthorized: true, verifyIdentity: true } : undefined;
   if (ssl && env.DB_SSL_CA_BASE64) ssl.ca = Buffer.from(env.DB_SSL_CA_BASE64, 'base64').toString();
   if (ssl && env.DB_SSL_CA_FILE) ssl.ca = readFileSync(env.DB_SSL_CA_FILE, 'utf8');
+  // Railway encrypts this private, project-scoped connection with WireGuard.
+  // mysql2 cannot detect that transport, so allow its auth-key exchange only here.
+  const railwayPrivate = env.DB_PRIVATE_RAILWAY_NETWORK === 'true';
+  if (railwayPrivate && (!env.RAILWAY_PROJECT_ID || !env.RAILWAY_ENVIRONMENT_ID ||
+    !databaseUrl.hostname.endsWith('.railway.internal') || ssl)) {
+    throw new Error('Private Railway mode requires a Railway runtime and an internal database hostname, without public TLS settings.');
+  }
   return {
     production, secret, port, origin, allowedOrigins, proxyHops,
     sessionMs: sessionHours * 60 * 60 * 1000,
@@ -39,6 +46,7 @@ export function readConfig(env = process.env) {
       host: databaseUrl.hostname, port: Number(databaseUrl.port || 3306),
       user: decodeURIComponent(databaseUrl.username), password: decodeURIComponent(databaseUrl.password),
       database: databaseUrl.pathname.slice(1), charset: 'utf8mb4', timezone: 'Z', ssl,
+      ...(railwayPrivate ? { allowPublicKeyRetrieval: true } : {}),
       multipleStatements: false, connectTimeout: 10000,
     },
   };
