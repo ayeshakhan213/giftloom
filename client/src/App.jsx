@@ -1,5 +1,10 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Navbar from './components/Navbar';
+import { AuthProvider } from './auth/AuthContext';
+import RequireRole from './auth/RequireRole';
+import AuthPage from './pages/AuthPage';
+import { CustomerPortal, VendorPortal, AdminPortal, SecurityPage } from './pages/PortalPages';
+import './auth.css';
 
 function PageShell({ badge, title, description }) {
   return (
@@ -18,20 +23,27 @@ function PageShell({ badge, title, description }) {
 export default function App() {
   return (
     <BrowserRouter>
+      <AuthProvider>
       <div className="min-h-screen flex flex-col bg-[#FAFAFA]">
         <Navbar />
         <main className="flex-1">
           <Routes>
             <Route path="/" element={<Navigate to="/ai-assistant" replace />} />
-            <Route path="/auth" element={<PageShell badge="Module 1" title="Buyer Sign-Up & Login" description="Customer authentication shell." />} />
-            <Route path="/recipients" element={<PageShell badge="Module 1" title="Saved Recipient Profiles" description="Store friend and family interests and occasion dates." />} />
+            <Route path="/auth" element={<AuthPage />} />
+            <Route path="/customer" element={<RequireRole role="customer"><CustomerPortal /></RequireRole>} />
+            <Route path="/vendor" element={<RequireRole role="vendor"><VendorPortal /></RequireRole>} />
+            <Route path="/admin" element={<RequireRole role="admin"><AdminPortal /></RequireRole>} />
+            <Route path="/account/security" element={<SecurityPage />} />
+            <Route path="/recipients" element={<RequireRole role="customer"><PageShell badge="Module 1" title="Saved Recipient Profiles" description="Store friend and family interests and occasion dates." /></RequireRole>} />
             <Route path="/ai-assistant" element={<PageShell badge="Module 2" title="AI Gift Recommendation Assistant" description="4-step budget-locked gift basket builder." />} />
             <Route path="/catalog" element={<PageShell badge="Module 2 Fallback" title="Lahore Gift Catalog" description="Manual browsing fallback for Candles, Cards, Polaroids, Frames & Flowers." />} />
-            <Route path="/checkout" element={<PageShell badge="Module 4" title="Checkout & Quote Approval" description="Versioned quote lock and Lahore delivery details." />} />
-            <Route path="/orders" element={<PageShell badge="Module 5" title="My Orders & Pre-Dispatch Preview" description="Track order status and approve basket photos before dispatch." />} />
+            <Route path="/checkout" element={<RequireRole role="customer"><PageShell badge="Module 4" title="Checkout & Quote Approval" description="Versioned quote lock and Lahore delivery details." /></RequireRole>} />
+            <Route path="/orders" element={<RequireRole role="customer"><PageShell badge="Module 5" title="My Orders & Pre-Dispatch Preview" description="Track order status and approve basket photos before dispatch." /></RequireRole>} />
+            <Route path="*" element={<PageShell badge="404" title="Page not found" description="Use the navigation to return to Giftloom." />} />
           </Routes>
         </main>
       </div>
+      </AuthProvider>
     </BrowserRouter>
   );
 }
