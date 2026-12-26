@@ -67,11 +67,25 @@ jobs:
       - run: npm ci
       - name: Unit tests
         run: npm test
-      - name: Trust the disposable MySQL service CA
-        run: docker cp "${{ job.services.mysql.id }}:/var/lib/mysql/ca.pem" "$RUNNER_TEMP/giftloom-mysql-ca.pem"
+      - name: Configure verified TLS for the disposable MySQL service
+        env:
+          MYSQL_CONTAINER: ${{ job.services.mysql.id }}
+        run: |
+          tls_dir="$RUNNER_TEMP/giftloom-mysql-tls"
+          mkdir -p "$tls_dir"
+          docker cp "$MYSQL_CONTAINER:/var/lib/mysql/ca.pem" "$tls_dir/ca.pem"
+          docker cp "$MYSQL_CONTAINER:/var/lib/mysql/ca-key.pem" "$tls_dir/ca-key.pem"
+          openssl req -newkey rsa:2048 -nodes -keyout "$tls_dir/server-key.pem" -out "$tls_dir/server.csr" -subj /CN=localhost
+          echo 'subjectAltName=DNS:localhost,IP:127.0.0.1' > "$tls_dir/extensions.cnf"
+          openssl x509 -req -in "$tls_dir/server.csr" -CA "$tls_dir/ca.pem" -CAkey "$tls_dir/ca-key.pem" -CAcreateserial -out "$tls_dir/server-cert.pem" -days 2 -sha256 -extfile "$tls_dir/extensions.cnf"
+          docker cp "$tls_dir/server-key.pem" "$MYSQL_CONTAINER:/var/lib/mysql/server-key.pem"
+          docker cp "$tls_dir/server-cert.pem" "$MYSQL_CONTAINER:/var/lib/mysql/server-cert.pem"
+          docker exec -u root "$MYSQL_CONTAINER" chown mysql:mysql /var/lib/mysql/server-key.pem /var/lib/mysql/server-cert.pem
+          docker exec -u root "$MYSQL_CONTAINER" chmod 600 /var/lib/mysql/server-key.pem
+          docker exec -e MYSQL_PWD=ci-root-only-not-for-deployment "$MYSQL_CONTAINER" mysql -u root --protocol=socket -e 'ALTER INSTANCE RELOAD TLS;'
       - name: MySQL migrations and authentication integration
         env:
           TEST_DATABASE_URL: mysql://giftloom:ci-only-not-for-deployment@127.0.0.1:3306/giftloom_test_ci
           DB_SSL: 'true'
-          DB_SSL_CA_FILE: ${{ runner.temp }}/giftloom-mysql-ca.pem
+          DB_SSL_CA_FILE: ${{ runner.temp }}/giftloom-mysql-tls/ca.pem
         run: npm run test:integration
