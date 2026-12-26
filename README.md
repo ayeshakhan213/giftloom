@@ -2,6 +2,12 @@
 
 Express 5 API, MySQL 8.4 migrations and working customer, vendor and administrator authentication integrated with the existing React frontend.
 
+## Live staging
+
+Open **https://giftloom-staging-production.up.railway.app/auth**. The API and private MySQL database run in the same Railway project. Customer, vendor and admin sign-in, role boundaries, sessions and logout have passed live smoke tests. Demo credentials are shared privately and are not in this repository.
+
+This is a zero-cost staging deployment using the account's trial credits. The dashboard shows a 30-day/$5 trial; hosting is subject to its available credits and plan limits. No paid subscription was started. See `docs/STAGING.md` for deployment and maintenance details.
+
 ## What works in this release
 
 - Customer registration and sign-in. Public registration cannot assign vendor/admin roles.

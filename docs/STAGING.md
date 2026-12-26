@@ -2,9 +2,31 @@
 
 ## Current verification status
 
-The repository lists `https://giftloom.vercel.app` as its homepage. During inspection, `/` returned HTTP 200 with the existing frontend, while `/auth` returned HTTP 404. This does not establish that a backend or database already exists.
+The submitted authentication staging runs at **https://giftloom-staging-production.up.railway.app/auth**. Both the Express/React container and private MySQL service are deployed in the `giftloom-staging` Railway project. Migrations ran successfully and live authentication smoke tests passed for customer, vendor and admin on 26 December 2026.
 
-This changeset has not been pushed or deployed through an authenticated owner account. Its authentication and migrations have been tested against a temporary real MySQL 8.4.8 instance. The live staging smoke test remains pending owner account/database access.
+Source branch: `feat/express-mysql-auth`. Pull request: https://github.com/ayeshakhan213/giftloom/pull/1. The project is published through the authorized collaborator account. No password or database URL is stored in Git.
+
+## Active Railway staging
+
+- Project ID: `68642cc9-2b8c-4e9b-b3ae-0f387a04598e`.
+- API service: `giftloom-staging`; MySQL service: `MySQL`; provider environment label: `production` within this separate staging project.
+- The root Dockerfile builds the React frontend and runs `server/scripts/start-hosted.mjs`. This applies migrations before starting Express. Optional first-admin bootstrap runs only when no administrator exists; it cannot reset an existing account. Bootstrap settings were cleared after first use.
+- Database connection: reference `DATABASE_URL=${{MySQL.MYSQL_URL}}`. The database hostname is `mysql.railway.internal`; it has no public TCP proxy in this deployment.
+- Private database transport uses Railway's encrypted WireGuard network. `DB_PRIVATE_RAILWAY_NETWORK=true` is accepted only with Railway runtime identifiers and a `*.railway.internal` database hostname. It permits mysql2's authentication-key exchange inside that encrypted network. Public database connections retain certificate and hostname verification with `DB_SSL=true`; no public key retrieval or certificate-verification bypass is enabled for public hosts.
+- Set `NODE_ENV=production`, `PORT=3000`, the exact HTTPS `APP_ORIGIN`, `TRUST_PROXY_HOPS=1`, `SESSION_HOURS=8`, and a private random `SESSION_SECRET`.
+- Healthcheck: `/api/health/ready`, 120-second timeout. One API replica; idle sleeping enabled. The container listens on both IPv6 and IPv4.
+- Re-deploy from the repository root with the authorized Railway CLI: `railway up --service giftloom-staging --detach`. This deployment was uploaded from source; automatic GitHub deployment was not configured.
+- Re-run the smoke script after deployments. Use the separately supplied private staging account credentials. Customer registration remains available publicly; vendor/admin roles require authenticated administrator provisioning.
+
+### Zero-cost hosting limits
+
+The live account dashboard showed a **30-day trial with $5 credits** when created on 26 December 2026. It may stop earlier when credits are consumed; 30 days from creation is 25 January 2027. No card was entered and no paid subscription was started. This is a working staging environment, not a promise of permanently free or uninterrupted hosting. Review the provider's plan and credit status before the defence. Official current plan details: https://docs.railway.com/pricing/free-plan.
+
+Private networking reference: https://docs.railway.com/networking/private-networking.
+
+## Existing Vercel integration
+
+The original repository homepage is `https://giftloom.vercel.app`; it is not the submitted staging URL above. The pre-existing Vercel preview integration reports a failed deployment on the pull request. The signed-in Ayesha Noor Vercel account has no access to its `aks-projects-26f8ed14` owner team (the dashboard returned a not-found/access response), so those settings were not changed. GitHub Actions and the Railway authentication deployment are verified separately. If the owners later choose Vercel, use the alternative setup below with a database reachable over verified TLS; Railway internal hostnames are not reachable from Vercel.
 
 ## Vercel: deploy frontend and API in one project
 
@@ -36,7 +58,7 @@ The API uses a database-backed session store, so it does not depend on one funct
 
 ## Full-stack container alternative
 
-The Dockerfile packages the frontend and Express API together. Docker Compose also starts private MySQL 8.4 storage and runs migrations before the API starts. This configuration was reviewed but the Docker engine was unavailable in the implementation environment, so the image/Compose path was not container-executed here.
+The Dockerfile packages the frontend and Express API together and was built and run successfully on Railway. Docker Compose also starts private MySQL 8.4 storage and runs migrations before the API starts. The local Compose path was not executed because the local Docker engine was unavailable.
 
 For a public container staging deployment, use an HTTPS reverse proxy, set the exact HTTPS `APP_ORIGIN`, `NODE_ENV=production` and the actual trusted proxy hop count. Keep the database private and back up the persistent volume. Do not use the local-development HTTP configuration on a public hostname.
 
