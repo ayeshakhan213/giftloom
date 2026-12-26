@@ -1,0 +1,2926 @@
+[
+  {
+    "name": "users",
+    "purpose": "One account per customer or team member.",
+    "columns": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "auth_subject",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "full_name",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "email",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "phone",
+        "type": "TEXT",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "account_status",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "deleted_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      }
+    ],
+    "rules": "PK id. UNIQUE auth_subject; UNIQUE lower(email). Status: active, suspended, anonymized. External authentication owns passwords; never store plaintext passwords here."
+  },
+  {
+    "name": "roles",
+    "purpose": "Small, controlled list of application roles.",
+    "columns": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "code",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "description",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      }
+    ],
+    "rules": "PK id; UNIQUE code. Seed customer, vendor, admin. Roles alone do not identify which business a vendor can access."
+  },
+  {
+    "name": "user_roles",
+    "purpose": "Allows one owner to be both a vendor and an administrator.",
+    "columns": [
+      {
+        "name": "user_id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": "users.id"
+      },
+      {
+        "name": "role_id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": "roles.id"
+      },
+      {
+        "name": "granted_by",
+        "type": "UUID",
+        "nullable": true,
+        "ref": "users.id"
+      },
+      {
+        "name": "granted_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      }
+    ],
+    "rules": "Composite PK (user_id, role_id). Grant/revoke only through the privileged admin service."
+  },
+  {
+    "name": "businesses",
+    "purpose": "The three owner-operated fulfilment businesses.",
+    "columns": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "name",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "business_type",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "active",
+        "type": "BOOLEAN",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      }
+    ],
+    "rules": "PK id; UNIQUE name. Seed Wallpost.pk, Waxnwick and Abeha’s flower business (working display name). No commission or automatic vendor-payout model."
+  },
+  {
+    "name": "business_members",
+    "purpose": "Limits each vendor account to its assigned business.",
+    "columns": [
+      {
+        "name": "business_id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": "businesses.id"
+      },
+      {
+        "name": "user_id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": "users.id"
+      },
+      {
+        "name": "member_role",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "active",
+        "type": "BOOLEAN",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      }
+    ],
+    "rules": "Composite PK (business_id, user_id). Member role: owner or staff. A vendor role and an active membership are both required."
+  },
+  {
+    "name": "recipients",
+    "purpose": "Private recipient profile saved by a gift buyer.",
+    "columns": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "owner_user_id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": "users.id"
+      },
+      {
+        "name": "display_name",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "relationship",
+        "type": "TEXT",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "age_band",
+        "type": "TEXT",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "interests",
+        "type": "JSONB",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "preferred_colors",
+        "type": "JSONB",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "occasion_notes",
+        "type": "TEXT",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "archived_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      }
+    ],
+    "rules": "PK id; UNIQUE (id, owner_user_id) for ownership checks. Default interests/colors to empty arrays. No exact date of birth or gender is required. Contact/address belongs in the restricted order snapshot."
+  },
+  {
+    "name": "products",
+    "purpose": "Product family owned by one of the three businesses.",
+    "columns": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "business_id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": "businesses.id"
+      },
+      {
+        "name": "name",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "category",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "description",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "catalog_status",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "lead_time_minutes",
+        "type": "INTEGER",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "cover_asset_id",
+        "type": "UUID",
+        "nullable": true,
+        "ref": "assets.id"
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      }
+    ],
+    "rules": "PK id; UNIQUE (id, business_id). Categories include frame, print, card, candle, flowers, packaging and assembly service. Status: draft, published, archived. Lead time >= 0. Only published products enter AI recommendations."
+  },
+  {
+    "name": "product_variants",
+    "purpose": "Sellable size/shape/color combination and its current price.",
+    "columns": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "product_id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": "products.id"
+      },
+      {
+        "name": "sku",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "label",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "attributes",
+        "type": "JSONB",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "unit_price",
+        "type": "NUMERIC(12,2)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "unit_cost",
+        "type": "NUMERIC(12,2)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "currency",
+        "type": "CHAR(3)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "width_mm",
+        "type": "NUMERIC(10,2)",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "height_mm",
+        "type": "NUMERIC(10,2)",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "depth_mm",
+        "type": "NUMERIC(10,2)",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "weight_g",
+        "type": "NUMERIC(10,2)",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "stock_mode",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "stock_on_hand",
+        "type": "INTEGER",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "active",
+        "type": "BOOLEAN",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      }
+    ],
+    "rules": "PK id; UNIQUE sku; UNIQUE (id, product_id). PKR only in this draft. Price/cost >= 0; measured dimensions/weight > 0 when present. stock_mode: finite or made_to_order. Finite stock requires stock_on_hand >= 0; made-to-order stock_on_hand is NULL. Attributes are validated against approved product options; dimensions describe the item, not packed shipping size."
+  },
+  {
+    "name": "product_options",
+    "purpose": "Defines the custom choices that the seller actually supports.",
+    "columns": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "product_id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": "products.id"
+      },
+      {
+        "name": "code",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "label",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "input_type",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "required",
+        "type": "BOOLEAN",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "validation_rules",
+        "type": "JSONB",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "active",
+        "type": "BOOLEAN",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      }
+    ],
+    "rules": "PK id; UNIQUE (product_id, code). Input type: choice, text, photo, number. JSON rules contain allowed choices, text length, quantity range or image limits; they never contain a price override or a relational foreign key. Server validates every selection."
+  },
+  {
+    "name": "inventory_reservations",
+    "purpose": "Reserves limited stock for an order item or campaign product commitment.",
+    "columns": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "order_item_id",
+        "type": "UUID",
+        "nullable": true,
+        "ref": "order_items.id"
+      },
+      {
+        "name": "contribution_id",
+        "type": "UUID",
+        "nullable": true,
+        "ref": "contributions.id"
+      },
+      {
+        "name": "variant_id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": "product_variants.id"
+      },
+      {
+        "name": "quantity",
+        "type": "INTEGER",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "consumed_quantity",
+        "type": "INTEGER",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "released_quantity",
+        "type": "INTEGER",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "state",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "expires_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "released_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      }
+    ],
+    "rules": "PK id; UNIQUE order_item_id; UNIQUE contribution_id. Exactly one target is present. Composite FKs (order_item_id, variant_id) -> order_items(id, variant_id), (contribution_id, variant_id) -> contributions(id, variant_id). Quantity > 0; consumed/released quantities default 0, are >= 0, and sum to at most quantity. Active held quantity is quantity minus consumed minus released. Partial receipts consume only the received units. Campaign reservations require a product contribution, never budget. State: held, committed, consumed, released. Only the remaining quantity of held/committed rows counts as reserved. consumed requires all units consumed; released requires no active remainder. Row-lock the variant before checking availability; expiry requires a worker to release the hold."
+  },
+  {
+    "name": "assets",
+    "purpose": "Private object-storage reference for photos, previews and evidence.",
+    "columns": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "owner_user_id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": "users.id"
+      },
+      {
+        "name": "object_key",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "mime_type",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "byte_size",
+        "type": "BIGINT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "asset_kind",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "scan_status",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "marketing_consent_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "retention_until",
+        "type": "TIMESTAMPTZ",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "deleted_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      }
+    ],
+    "rules": "PK id; UNIQUE object_key. byte_size > 0. Kind: customer_photo, artwork, preview, product_photo, payment_evidence, complaint_evidence, packing_evidence. Scan: pending, clean, rejected. Store no permanent public URL; serve short-lived authorized links. Marketing permission is separate from order fulfilment."
+  },
+  {
+    "name": "gift_designs",
+    "purpose": "A buyer’s editable gift project, before and after checkout.",
+    "columns": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "owner_user_id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": "users.id"
+      },
+      {
+        "name": "recipient_id",
+        "type": "UUID",
+        "nullable": true,
+        "ref": "recipients.id"
+      },
+      {
+        "name": "title",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "occasion",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "budget_amount",
+        "type": "NUMERIC(12,2)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "currency",
+        "type": "CHAR(3)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "state",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      }
+    ],
+    "rules": "PK id; UNIQUE (id, owner_user_id). Budget > 0; PKR only. State: draft, submitted, archived. Optional composite FK (recipient_id, owner_user_id) -> recipients(id, owner_user_id). A design is not an accepted order."
+  },
+  {
+    "name": "design_versions",
+    "purpose": "An immutable design revision, with its own preview and quote.",
+    "columns": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "design_id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": "gift_designs.id"
+      },
+      {
+        "name": "version_no",
+        "type": "INTEGER",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "created_by",
+        "type": "UUID",
+        "nullable": false,
+        "ref": "users.id"
+      },
+      {
+        "name": "preview_asset_id",
+        "type": "UUID",
+        "nullable": true,
+        "ref": "assets.id"
+      },
+      {
+        "name": "layout_spec",
+        "type": "JSONB",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "quoted_gift_amount",
+        "type": "NUMERIC(12,2)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "quote_expires_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "source",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "model_identifier",
+        "type": "TEXT",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "prompt_template_version",
+        "type": "TEXT",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "state",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      }
+    ],
+    "rules": "PK id; UNIQUE (design_id, version_no); UNIQUE (id, design_id). Version > 0; quote >= 0. Source: manual, ai, mixed. State: draft, submitted, superseded. Once submitted, items/layout/quote are immutable; revisions create a new row. Model fields record provenance, not a claim that the model was trained."
+  },
+  {
+    "name": "design_items",
+    "purpose": "Actual catalog items selected for a particular design version.",
+    "columns": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "design_version_id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": "design_versions.id"
+      },
+      {
+        "name": "variant_id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": "product_variants.id"
+      },
+      {
+        "name": "quantity",
+        "type": "INTEGER",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "unit_price_snapshot",
+        "type": "NUMERIC(12,2)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "options",
+        "type": "JSONB",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "placement",
+        "type": "JSONB",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "notes",
+        "type": "TEXT",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      }
+    ],
+    "rules": "PK id; UNIQUE (id, design_version_id). quantity > 0; price >= 0. Options hold validated text/colors/choices, not file IDs. Placement holds coordinates/rotation for preview only. A nonexistent variant cannot be suggested as an orderable item."
+  },
+  {
+    "name": "design_item_assets",
+    "purpose": "Links supplied photos/artwork to the exact design item.",
+    "columns": [
+      {
+        "name": "design_item_id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": "design_items.id"
+      },
+      {
+        "name": "asset_id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": "assets.id"
+      },
+      {
+        "name": "usage",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "sort_order",
+        "type": "INTEGER",
+        "nullable": false,
+        "ref": null
+      }
+    ],
+    "rules": "Composite PK (design_item_id, asset_id, usage). Sort >= 0. Usage: print_photo or artwork. Validate ownership/permission and clean scan before use."
+  },
+  {
+    "name": "chat_sessions",
+    "purpose": "Chat context tied to one gift project.",
+    "columns": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "user_id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": "users.id"
+      },
+      {
+        "name": "design_id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": "gift_designs.id"
+      },
+      {
+        "name": "state",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "consent_recorded_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "model_identifier",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      }
+    ],
+    "rules": "PK id. Composite FK (design_id, user_id) -> gift_designs(id, owner_user_id). State: active, closed. Use an LLM API with catalog retrieval; pretraining/fine-tuning is not assumed."
+  },
+  {
+    "name": "chat_messages",
+    "purpose": "Conversation and bounded tool results for an AI-assisted design.",
+    "columns": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "session_id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": "chat_sessions.id"
+      },
+      {
+        "name": "sequence_no",
+        "type": "INTEGER",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "message_role",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "content",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "tool_name",
+        "type": "TEXT",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "tool_result",
+        "type": "JSONB",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      }
+    ],
+    "rules": "PK id; UNIQUE (session_id, sequence_no). Role: user, assistant, tool, system. Store only required context; do not log secrets, card data or unnecessary photo content. Suggestions require server-side catalog/price validation."
+  },
+  {
+    "name": "orders",
+    "purpose": "One buyer’s complete gift basket and its current confirmed revision.",
+    "columns": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "order_number",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "buyer_user_id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": "users.id"
+      },
+      {
+        "name": "recipient_id",
+        "type": "UUID",
+        "nullable": true,
+        "ref": "recipients.id"
+      },
+      {
+        "name": "design_id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": "gift_designs.id"
+      },
+      {
+        "name": "approved_version_id",
+        "type": "UUID",
+        "nullable": true,
+        "ref": "design_versions.id"
+      },
+      {
+        "name": "status",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "environment",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "currency",
+        "type": "CHAR(3)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "gift_amount",
+        "type": "NUMERIC(12,2)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "delivery_amount",
+        "type": "NUMERIC(12,2)",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "discount_amount",
+        "type": "NUMERIC(12,2)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "tax_amount",
+        "type": "NUMERIC(12,2)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "recipient_snapshot",
+        "type": "JSONB",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "requested_delivery_date",
+        "type": "DATE",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "agreed_delivery_start",
+        "type": "TIMESTAMPTZ",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "agreed_delivery_end",
+        "type": "TIMESTAMPTZ",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "preparation_start_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "planned_dispatch_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "confirmed_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "packing_checked_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "packing_checked_by",
+        "type": "UUID",
+        "nullable": true,
+        "ref": "users.id"
+      },
+      {
+        "name": "packing_asset_id",
+        "type": "UUID",
+        "nullable": true,
+        "ref": "assets.id"
+      },
+      {
+        "name": "row_version",
+        "type": "INTEGER",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      }
+    ],
+    "rules": "PK id; UNIQUE order_number; UNIQUE (id, environment); UNIQUE (id, buyer_user_id); UNIQUE (id, design_id); UNIQUE design_id (one order per project in this draft). Composite FKs (design_id, buyer_user_id) -> gift_designs(id, owner_user_id), (recipient_id, buyer_user_id) -> recipients(id, owner_user_id), (approved_version_id, design_id) -> design_versions(id, design_id). Environment: sandbox or live. Amounts >= 0, discount <= gift_amount. Delivery NULL means unquoted, not free. Snapshot contains recipient name, phone, address lines, area, Lahore, postal code (optional), instructions; it is frozen after confirmation. Packing timestamp/actor must be present together. row_version > 0 supports conflict detection."
+  },
+  {
+    "name": "order_items",
+    "purpose": "Commercial and production snapshot of each basket component.",
+    "columns": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "order_id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": "orders.id"
+      },
+      {
+        "name": "design_version_id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": "design_versions.id"
+      },
+      {
+        "name": "source_design_item_id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": "design_items.id"
+      },
+      {
+        "name": "variant_id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": "product_variants.id"
+      },
+      {
+        "name": "business_id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": "businesses.id"
+      },
+      {
+        "name": "item_name_snapshot",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "sku_snapshot",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "quantity",
+        "type": "INTEGER",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "unit_price",
+        "type": "NUMERIC(12,2)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "unit_cost",
+        "type": "NUMERIC(12,2)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "specification",
+        "type": "JSONB",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "active",
+        "type": "BOOLEAN",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "superseded_by_item_id",
+        "type": "UUID",
+        "nullable": true,
+        "ref": "order_items.id"
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      }
+    ],
+    "rules": "PK id; UNIQUE (id, variant_id); UNIQUE (id, order_id); UNIQUE (order_id, source_design_item_id). Composite FK (source_design_item_id, design_version_id) -> design_items(id, design_version_id). qty > 0; price/cost >= 0. A transaction checks variant/business/source agreement. Snapshot includes chosen sizes, colors, wording and file linkage via source item. superseded_by_item_id must refer to a different item in the same order. Approved changes replace affected active rows; retain earlier rows and costs."
+  },
+  {
+    "name": "order_approvals",
+    "purpose": "Evidence that the buyer approved a specific design, price and date.",
+    "columns": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "order_id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": "orders.id"
+      },
+      {
+        "name": "design_id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": "gift_designs.id"
+      },
+      {
+        "name": "design_version_id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": "design_versions.id"
+      },
+      {
+        "name": "approved_by_user_id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": "users.id"
+      },
+      {
+        "name": "channel",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "evidence_reference",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "gift_amount",
+        "type": "NUMERIC(12,2)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "delivery_amount",
+        "type": "NUMERIC(12,2)",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "agreed_delivery_start",
+        "type": "TIMESTAMPTZ",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "agreed_delivery_end",
+        "type": "TIMESTAMPTZ",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "approved_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "policy_version",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      }
+    ],
+    "rules": "PK id. Composite FKs (order_id, design_id) -> orders(id, design_id), (design_version_id, design_id) -> design_versions(id, design_id), (order_id, approved_by_user_id) -> orders(id, buyer_user_id). Channel: website or whatsapp. Evidence reference is restricted, not a public link. Approval is append-only and must match exact approved amounts/date."
+  },
+  {
+    "name": "change_requests",
+    "purpose": "Controlled change to a confirmed gift design.",
+    "columns": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "order_id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": "orders.id"
+      },
+      {
+        "name": "requested_by",
+        "type": "UUID",
+        "nullable": false,
+        "ref": "users.id"
+      },
+      {
+        "name": "affected_order_item_id",
+        "type": "UUID",
+        "nullable": true,
+        "ref": "order_items.id"
+      },
+      {
+        "name": "requested_change",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "proposed_version_id",
+        "type": "UUID",
+        "nullable": true,
+        "ref": "design_versions.id"
+      },
+      {
+        "name": "extra_material_cost",
+        "type": "NUMERIC(12,2)",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "extra_customer_charge",
+        "type": "NUMERIC(12,2)",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "revised_dispatch_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "state",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "reviewed_by",
+        "type": "UUID",
+        "nullable": true,
+        "ref": "users.id"
+      },
+      {
+        "name": "decision_note",
+        "type": "TEXT",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "approved_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      }
+    ],
+    "rules": "PK id. Composite FK (affected_order_item_id, order_id) -> order_items(id, order_id). State: requested, vendor_review, awaiting_customer, approved, rejected, applied. Quote values >= 0 when set; NULL means unquoted. Service verifies proposed version belongs to this order design and requester is buyer/admin. Approved extras must be paid before applying the revision."
+  },
+  {
+    "name": "fulfillment_tasks",
+    "purpose": "One owner business prepares one order item.",
+    "columns": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "order_item_id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": "order_items.id"
+      },
+      {
+        "name": "assigned_to",
+        "type": "UUID",
+        "nullable": true,
+        "ref": "users.id"
+      },
+      {
+        "name": "status",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "hold_reason",
+        "type": "TEXT",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "assembly_due_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "started_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "ready_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "handed_over_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "quality_checked_by",
+        "type": "UUID",
+        "nullable": true,
+        "ref": "users.id"
+      },
+      {
+        "name": "quality_checked_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "notes",
+        "type": "TEXT",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      }
+    ],
+    "rules": "PK id; UNIQUE order_item_id. Business is inherited from order_items, not stored twice. Assigned actor must be an active member of that business. A change request holds the affected task; it cannot become ready until released. Item ready-for-assembly does not mark the entire basket dispatched."
+  },
+  {
+    "name": "order_events",
+    "purpose": "Append-only order and item status history.",
+    "columns": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "order_id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": "orders.id"
+      },
+      {
+        "name": "order_item_id",
+        "type": "UUID",
+        "nullable": true,
+        "ref": "order_items.id"
+      },
+      {
+        "name": "shipment_id",
+        "type": "UUID",
+        "nullable": true,
+        "ref": "shipments.id"
+      },
+      {
+        "name": "actor_user_id",
+        "type": "UUID",
+        "nullable": true,
+        "ref": "users.id"
+      },
+      {
+        "name": "event_type",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "from_state",
+        "type": "TEXT",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "to_state",
+        "type": "TEXT",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "note",
+        "type": "TEXT",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      }
+    ],
+    "rules": "PK id. Composite FKs (order_item_id, order_id) -> order_items(id, order_id), (shipment_id, order_id) -> shipments(id, order_id). At most one item/shipment target; both NULL means basket event. Actor NULL means system event. Insert with status changes; never rewrite history."
+  },
+  {
+    "name": "shipments",
+    "purpose": "Courier quote, packed dimensions and delivery progress.",
+    "columns": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "order_id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": "orders.id"
+      },
+      {
+        "name": "attempt_no",
+        "type": "INTEGER",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "courier_name",
+        "type": "TEXT",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "tracking_reference",
+        "type": "TEXT",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "service_level",
+        "type": "TEXT",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "origin_area",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "quoted_cost",
+        "type": "NUMERIC(12,2)",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "customer_charge",
+        "type": "NUMERIC(12,2)",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "packed_weight_g",
+        "type": "NUMERIC(10,2)",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "length_mm",
+        "type": "NUMERIC(10,2)",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "width_mm",
+        "type": "NUMERIC(10,2)",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "height_mm",
+        "type": "NUMERIC(10,2)",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "status",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "booked_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "handed_over_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "delivered_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "failure_note",
+        "type": "TEXT",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      }
+    ],
+    "rules": "PK id; UNIQUE (order_id, attempt_no); UNIQUE (id, order_id). Partial UNIQUE (courier_name, tracking_reference) where reference is present. Costs >= 0; measurements > 0. One open outbound shipment per order (partial index). Origin: Johar Town proposal. Courier choice/rate is recorded after verification, not hard-coded. Shipping dimensions are measured from the packed basket."
+  },
+  {
+    "name": "complaints",
+    "purpose": "Fault, wrong/missing item or delivery complaint and remedy.",
+    "columns": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "order_id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": "orders.id"
+      },
+      {
+        "name": "order_item_id",
+        "type": "UUID",
+        "nullable": true,
+        "ref": "order_items.id"
+      },
+      {
+        "name": "raised_by",
+        "type": "UUID",
+        "nullable": false,
+        "ref": "users.id"
+      },
+      {
+        "name": "category",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "description",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "status",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "assigned_to",
+        "type": "UUID",
+        "nullable": true,
+        "ref": "users.id"
+      },
+      {
+        "name": "remedy_type",
+        "type": "TEXT",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "decision_note",
+        "type": "TEXT",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "next_update_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "resolved_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      }
+    ],
+    "rules": "PK id. Composite FK (order_item_id, order_id) -> order_items(id, order_id). Category: faulty, wrong, missing, undelivered, other. State: open, reviewing, remedy_pending, resolved. A resolved case needs a recorded completed remedy/decision."
+  },
+  {
+    "name": "complaint_assets",
+    "purpose": "Multiple evidence files attached to one complaint.",
+    "columns": [
+      {
+        "name": "complaint_id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": "complaints.id"
+      },
+      {
+        "name": "asset_id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": "assets.id"
+      },
+      {
+        "name": "uploaded_by",
+        "type": "UUID",
+        "nullable": false,
+        "ref": "users.id"
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      }
+    ],
+    "rules": "Composite PK (complaint_id, asset_id). Check complaint visibility and clean scan before attachment. Campaign sponsorship does not grant access to these files."
+  },
+  {
+    "name": "campaigns",
+    "purpose": "Marketing offer, student deal or promotional discount.",
+    "columns": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "code",
+        "type": "TEXT",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "campaign_type",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "title",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "description",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "discount_type",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "discount_value",
+        "type": "NUMERIC(12,2)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "max_discount_amount",
+        "type": "NUMERIC(12,2)",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "minimum_gift_amount",
+        "type": "NUMERIC(12,2)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "audience",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "starts_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "ends_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "total_usage_limit",
+        "type": "INTEGER",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "per_user_limit",
+        "type": "INTEGER",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "discount_budget",
+        "type": "NUMERIC(12,2)",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "scope",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "status",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "created_by",
+        "type": "UUID",
+        "nullable": false,
+        "ref": "users.id"
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      }
+    ],
+    "rules": "PK id; UNIQUE upper(code) when non-NULL. Type: discount or awareness. Awareness has discount_type none, value 0 and no discount redemption; discount campaigns require a code and fixed/percentage type. Discount: percentage or fixed; percentage > 0 and <= 100, fixed > 0. PKR values >= 0; limits > 0; ends > starts. Audience: all or verified_student. Scope: all_products or selected_products. State: draft, scheduled, active, paused, ended. Offer dates, caps and qualifying products are frozen for a held redemption. No stacking in the proposed first release."
+  },
+  {
+    "name": "campaign_products",
+    "purpose": "Product families eligible for a selected-products campaign.",
+    "columns": [
+      {
+        "name": "campaign_id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": "campaigns.id"
+      },
+      {
+        "name": "product_id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": "products.id"
+      }
+    ],
+    "rules": "Composite PK (campaign_id, product_id). all_products campaigns have no restricted list; selected_products campaigns need at least one row before activation. Include/exclude must be validated by the admin service."
+  },
+  {
+    "name": "campaign_redemptions",
+    "purpose": "Reserves and records one campaign discount on one order.",
+    "columns": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "campaign_id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": "campaigns.id"
+      },
+      {
+        "name": "order_id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": "orders.id"
+      },
+      {
+        "name": "user_id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": "users.id"
+      },
+      {
+        "name": "code_snapshot",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "eligible_subtotal",
+        "type": "NUMERIC(12,2)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "discount_amount",
+        "type": "NUMERIC(12,2)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "rule_snapshot",
+        "type": "JSONB",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "state",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "expires_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "eligibility_checked_by",
+        "type": "UUID",
+        "nullable": true,
+        "ref": "users.id"
+      },
+      {
+        "name": "eligibility_checked_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "redeemed_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      }
+    ],
+    "rules": "PK id; UNIQUE (id, campaign_id). Composite FK (order_id, user_id) -> orders(id, buyer_user_id). State: held, redeemed, released. Partial UNIQUE order_id where state is held/redeemed enforces one active offer. Discount > 0 and <= eligible_subtotal. Count held plus redeemed rows for budget/usage caps. Lock campaign before reserving; release abandoned holds. Student offers need an eligibility check; never imply every student qualifies automatically."
+  },
+  {
+    "name": "contributions",
+    "purpose": "One business commitment of budget OR product units to a campaign.",
+    "columns": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "campaign_id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": "campaigns.id"
+      },
+      {
+        "name": "business_id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": "businesses.id"
+      },
+      {
+        "name": "kind",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "variant_id",
+        "type": "UUID",
+        "nullable": true,
+        "ref": "product_variants.id"
+      },
+      {
+        "name": "committed_amount",
+        "type": "NUMERIC(12,2)",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "committed_quantity",
+        "type": "INTEGER",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "unit_cost_snapshot",
+        "type": "NUMERIC(12,2)",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "currency",
+        "type": "CHAR(3)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "purpose",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "state",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "committed_by",
+        "type": "UUID",
+        "nullable": false,
+        "ref": "users.id"
+      },
+      {
+        "name": "approved_by",
+        "type": "UUID",
+        "nullable": true,
+        "ref": "users.id"
+      },
+      {
+        "name": "approved_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "note",
+        "type": "TEXT",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      }
+    ],
+    "rules": "PK id; UNIQUE (id, variant_id); UNIQUE (id, campaign_id). Kind: budget or product. Budget: amount > 0, variant/quantity/unit cost NULL. Product: variant present, quantity > 0, unit cost >= 0, amount NULL; variant must belong to the contributing business. PKR only. State: proposed, approved, active, fulfilled, cancelled. Committer is an active business member; admin approves. A promise is not actual receipt. Featured catalog products alone are not donated stock."
+  },
+  {
+    "name": "contribution_entries",
+    "purpose": "Evidence of actual money/product receipt, use or reversal.",
+    "columns": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "contribution_id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": "contributions.id"
+      },
+      {
+        "name": "entry_type",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "amount",
+        "type": "NUMERIC(12,2)",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "quantity",
+        "type": "INTEGER",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "reverses_entry_id",
+        "type": "UUID",
+        "nullable": true,
+        "ref": "contribution_entries.id"
+      },
+      {
+        "name": "evidence_asset_id",
+        "type": "UUID",
+        "nullable": true,
+        "ref": "assets.id"
+      },
+      {
+        "name": "reference",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "recorded_by",
+        "type": "UUID",
+        "nullable": false,
+        "ref": "users.id"
+      },
+      {
+        "name": "occurred_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      }
+    ],
+    "rules": "PK id; UNIQUE reference. Type: received, product_used, receipt_reversal, usage_reversal. Budget permits received/receipt_reversal only, carrying amount > 0 and quantity NULL; product entries quantity > 0 and amount NULL. Reversal names an entry in the same contribution, with matching measure/type, and cannot exceed its unreversed balance. Approved commitments only; receipts cannot exceed the approved commitment unless it is amended and reapproved. Append-only. Record internal funding references here, never as customer payments."
+  },
+  {
+    "name": "campaign_funding_allocations",
+    "purpose": "Allocates a business-funded budget to an actual promotional discount.",
+    "columns": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "contribution_id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": "contributions.id"
+      },
+      {
+        "name": "campaign_id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": "campaigns.id"
+      },
+      {
+        "name": "redemption_id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": "campaign_redemptions.id"
+      },
+      {
+        "name": "amount",
+        "type": "NUMERIC(12,2)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "state",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "allocated_by",
+        "type": "UUID",
+        "nullable": false,
+        "ref": "users.id"
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      }
+    ],
+    "rules": "PK id; UNIQUE (contribution_id, redemption_id). Composite FKs keep contribution/redemption in the same campaign. Budget contributions only; amount > 0. State: reserved, applied, released. Lock contribution and redemption before allocation. Active allocations cannot exceed net received budget or the redemption discount. Product contributions are tracked in units, not allocated again as cash."
+  },
+  {
+    "name": "campaign_expenses",
+    "purpose": "Records campaign spend other than a customer discount.",
+    "columns": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "campaign_id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": "campaigns.id"
+      },
+      {
+        "name": "contribution_id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": "contributions.id"
+      },
+      {
+        "name": "entry_type",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "reverses_expense_id",
+        "type": "UUID",
+        "nullable": true,
+        "ref": "campaign_expenses.id"
+      },
+      {
+        "name": "category",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "amount",
+        "type": "NUMERIC(12,2)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "state",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "evidence_asset_id",
+        "type": "UUID",
+        "nullable": true,
+        "ref": "assets.id"
+      },
+      {
+        "name": "reference",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "recorded_by",
+        "type": "UUID",
+        "nullable": false,
+        "ref": "users.id"
+      },
+      {
+        "name": "occurred_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      }
+    ],
+    "rules": "PK id; UNIQUE reference. Composite FK (contribution_id, campaign_id) -> contributions(id, campaign_id). Budget contributions only. Type: spend or reversal; amount > 0. Category: advertising, content, packaging, event, other. State: reserved, settled, voided. A reversal names a settled spend from the same contribution and cannot exceed its unreversed amount. Reserved/settled spending plus discount allocations must fit net received budget. Settled entries are immutable; corrections use new reversal rows. Discount funding is recorded in allocations, not again as an expense."
+  },
+  {
+    "name": "payments",
+    "purpose": "One customer payment attempt for an order charge.",
+    "columns": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "payer_user_id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": "users.id"
+      },
+      {
+        "name": "order_id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": "orders.id"
+      },
+      {
+        "name": "purpose",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "method",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "provider",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "environment",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "provider_reference",
+        "type": "TEXT",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "provider_fee_amount",
+        "type": "NUMERIC(12,2)",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "idempotency_key",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "amount",
+        "type": "NUMERIC(12,2)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "currency",
+        "type": "CHAR(3)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "status",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "evidence_asset_id",
+        "type": "UUID",
+        "nullable": true,
+        "ref": "assets.id"
+      },
+      {
+        "name": "verified_by",
+        "type": "UUID",
+        "nullable": true,
+        "ref": "users.id"
+      },
+      {
+        "name": "verified_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "failure_code",
+        "type": "TEXT",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      }
+    ],
+    "rules": "PK id; UNIQUE (id, provider, environment); UNIQUE idempotency_key; partial UNIQUE (provider, environment, provider_reference) when reference exists. Purpose: gift, shipping, extra. Method: card or bank_transfer. Environment: sandbox or live. Status: initiated, pending, authorized, settled, failed, voided. Amount > 0; PKR only. Composite FK (order_id, environment) -> orders(id, environment). Buyer is payer in the first release; enforce composite FK (order_id, payer_user_id) -> orders(id, buyer_user_id). Provider fee is NULL until known, otherwise >= 0; it is not deducted from the amount credited to the customer order. Settlement is backend-verified; sandbox is never real funds. Business campaign funding does not pass through this table."
+  },
+  {
+    "name": "payment_events",
+    "purpose": "Deduplicates verified provider callbacks and bank-review events.",
+    "columns": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "payment_id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": "payments.id"
+      },
+      {
+        "name": "provider",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "environment",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "external_event_id",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "event_type",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "received_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "processed_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "processing_status",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "payload_redacted",
+        "type": "JSONB",
+        "nullable": false,
+        "ref": null
+      }
+    ],
+    "rules": "PK id; UNIQUE (provider, environment, external_event_id). State: received, processed, rejected. Verify provider signature/authenticity before applying; bank events use an internal review reference. Composite FK (payment_id, provider, environment) -> payments(id, provider, environment). Keep payload redacted; callbacks may arrive twice or out of order."
+  },
+  {
+    "name": "refunds",
+    "purpose": "An approved correction/return of a settled payment.",
+    "columns": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "payment_id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": "payments.id"
+      },
+      {
+        "name": "complaint_id",
+        "type": "UUID",
+        "nullable": true,
+        "ref": "complaints.id"
+      },
+      {
+        "name": "provider",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "environment",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "amount",
+        "type": "NUMERIC(12,2)",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "reason",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "status",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "provider_refund_reference",
+        "type": "TEXT",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "idempotency_key",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "approved_by",
+        "type": "UUID",
+        "nullable": true,
+        "ref": "users.id"
+      },
+      {
+        "name": "settled_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      }
+    ],
+    "rules": "PK id; UNIQUE idempotency_key; partial UNIQUE (provider, environment, provider_refund_reference) when present. Composite FK (payment_id, provider, environment) -> payments(id, provider, environment). Amount > 0. State: requested, approved, processing, settled, failed. approved_by is required before approved/processing/settled. Lock payment and cap pending plus settled refunds at its settled amount. Refunds are separate ledger records, never negative contributions or deleted payments."
+  },
+  {
+    "name": "audit_events",
+    "purpose": "Restricted record of sensitive administrative actions.",
+    "columns": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "actor_user_id",
+        "type": "UUID",
+        "nullable": true,
+        "ref": "users.id"
+      },
+      {
+        "name": "action",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "entity_type",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "entity_reference",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "request_id",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "redacted_change",
+        "type": "JSONB",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      }
+    ],
+    "rules": "PK id. This is the only intentional generic entity reference, for audit lookup rather than a financial relationship. Log role changes, exports, payment reviews, approvals and permission changes. Append-only with minimal personal data."
+  },
+  {
+    "name": "outbox_messages",
+    "purpose": "Reliable notification jobs committed with database changes.",
+    "columns": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "order_id",
+        "type": "UUID",
+        "nullable": true,
+        "ref": "orders.id"
+      },
+      {
+        "name": "campaign_id",
+        "type": "UUID",
+        "nullable": true,
+        "ref": "campaigns.id"
+      },
+      {
+        "name": "recipient_user_id",
+        "type": "UUID",
+        "nullable": false,
+        "ref": "users.id"
+      },
+      {
+        "name": "channel",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "template_code",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "deduplication_key",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "payload",
+        "type": "JSONB",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "status",
+        "type": "TEXT",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "attempt_count",
+        "type": "INTEGER",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "next_attempt_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "sent_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": true,
+        "ref": null
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMPTZ",
+        "nullable": false,
+        "ref": null
+      }
+    ],
+    "rules": "PK id; UNIQUE deduplication_key. Exactly one of order_id/campaign_id is present. Channel: website, email, whatsapp_manual. Status: queued, processing, sent, failed. attempts >= 0. Manual WhatsApp jobs require staff to record sending; no unconfirmed WhatsApp API integration is assumed."
+  }
+]

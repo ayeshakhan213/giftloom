@@ -1,0 +1,21 @@
+{
+  "name": "giftloom",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "install:all": "npm ci --prefix server && npm ci --prefix client",
+    "dev:api": "npm run dev --prefix server",
+    "dev:client": "npm run dev --prefix client",
+    "build": "npm run build --prefix client",
+    "start": "npm start --prefix server",
+    "migrate": "npm run migrate --prefix server",
+    "bootstrap:admin": "npm run bootstrap:admin --prefix server",
+    "test:api": "npm test --prefix server",
+    "test:integration": "npm run test:integration --prefix server",
+    "smoke:staging": "node server/scripts/smoke-staging.mjs",
+    "test:client": "npm test --prefix client"
+  }
+}

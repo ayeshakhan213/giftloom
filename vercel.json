@@ -1,0 +1,21 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm ci --prefix server && npm ci --prefix client",
+  "buildCommand": "npm run build",
+  "outputDirectory": "client/dist",
+  "functions": { "api/index.mjs": { "maxDuration": 30 } },
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "/api/index" },
+    { "source": "/auth", "destination": "/index.html" },
+    { "source": "/customer", "destination": "/index.html" },
+    { "source": "/vendor", "destination": "/index.html" },
+    { "source": "/admin", "destination": "/index.html" },
+    { "source": "/account/:path*", "destination": "/index.html" },
+    { "source": "/recipients", "destination": "/index.html" },
+    { "source": "/ai-assistant", "destination": "/index.html" },
+    { "source": "/catalog", "destination": "/index.html" },
+    { "source": "/checkout", "destination": "/index.html" },
+    { "source": "/orders", "destination": "/index.html" }
+  ]
+}

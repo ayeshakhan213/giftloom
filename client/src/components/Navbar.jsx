@@ -1,8 +1,19 @@
-import { Link, useLocation } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Gift, Sparkles, Users, ShoppingBag, User } from 'lucide-react';
+import { useAuth, portalPath } from '../auth/auth-state';
 
 export default function Navbar() {
   const { pathname } = useLocation();
+  const { user, signOut } = useAuth();
+  const navigate = useNavigate();
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  async function logout() {
+    setBusy(true); setError('');
+    try { await signOut(); navigate('/auth', { replace: true }); }
+    catch (failure) { setError(failure.message); } finally { setBusy(false); }
+  }
   const navClass = (path) =>
     pathname === path
       ? 'text-plum font-semibold flex items-center gap-1.5'
@@ -29,11 +40,12 @@ export default function Navbar() {
           <Link to="/checkout" className="p-2 rounded-lg hover:bg-blush text-plum">
             <ShoppingBag className="w-5 h-5" />
           </Link>
-          <Link to="/auth" className="flex items-center gap-1.5 bg-plum text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-plum-hover">
+          {!user ? <Link to="/auth" className="flex items-center gap-1.5 bg-plum text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-plum-hover">
             <User className="w-4 h-4" /> Sign In
-          </Link>
+          </Link> : <div className="account-nav">{user.roles.filter(role => role !== 'vendor' || user.businesses.length).map(role => <Link key={role} to={user.mustChangePassword ? '/account/security' : portalPath(role)} className={navClass(portalPath(role))}>{role === 'vendor' ? 'Business' : role === 'admin' ? 'Admin' : 'My account'}</Link>)}<button onClick={logout} disabled={busy} className="nav-signout">{busy ? 'Signing out…' : 'Sign out'}</button></div>}
         </div>
       </div>
+      {error && <p className="nav-error" role="alert">{error}</p>}
     </header>
   );
 }

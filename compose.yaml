@@ -1,0 +1,38 @@
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: giftloom
+      MYSQL_USER: giftloom
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set a random MySQL password in the root .env}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set a separate random MySQL root password}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "--silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+    # Database is private to the compose network; no public/host port is published.
+  api:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${PORT:-3000}:3000"
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      PORT: 3000
+      # Use a hex-only MYSQL_PASSWORD here, or URI-encode it in a custom DATABASE_URL.
+      DATABASE_URL: mysql://giftloom:${MYSQL_PASSWORD}@db:3306/giftloom
+      DB_SSL: "false"
+      APP_ORIGIN: ${APP_ORIGIN:?Set the exact app origin}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-}
+      SESSION_SECRET: ${SESSION_SECRET:?Set at least 32 random bytes}
+      TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-0}
+    command: ["sh", "-c", "npm run migrate && exec npm start"]
+volumes:
+  mysql_data:
